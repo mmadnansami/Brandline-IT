@@ -7,7 +7,7 @@ import { isValidAdminEmail, isValidAdminPassword } from '../../utils/validation'
 import { SeoHead } from '../../components/SeoHead';
 
 export const AdminLoginPage: React.FC = () => {
-  const { authReady, user, signInWithCredentials } = useCms();
+  const { authReady, needsSetup, user, signInWithCredentials, setupInitialAdmin } = useCms();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -34,7 +34,11 @@ export const AdminLoginPage: React.FC = () => {
 
     setSubmitting(true);
     try {
-      await signInWithCredentials(normalizedEmail, password);
+      if (needsSetup) {
+        await setupInitialAdmin(normalizedEmail, password);
+      } else {
+        await signInWithCredentials(normalizedEmail, password);
+      }
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Invalid email or password.');
     } finally {
@@ -45,7 +49,7 @@ export const AdminLoginPage: React.FC = () => {
   return (
     <>
       <SeoHead
-        title="Sign In — Brandline IT"
+        title={needsSetup ? 'Initial Setup — Brandline IT' : 'Sign In — Brandline IT'}
         description="Authorized team sign in."
         noIndex
       />
@@ -62,9 +66,13 @@ export const AdminLoginPage: React.FC = () => {
 
           <form onSubmit={handleSubmit} className="p-7 sm:p-8 space-y-5" noValidate>
             <div className="space-y-1 text-center">
-              <h1 className="text-2xl font-bold text-[#160535]">Administrator Sign In</h1>
+              <h1 className="text-2xl font-bold text-[#160535]">
+                {needsSetup ? 'Initial Administrator Setup' : 'Administrator Sign In'}
+              </h1>
               <p className="text-xs text-[#433262]">
-                Enter your authorized email address and password to continue.
+                {needsSetup
+                  ? 'Claim your primary administrator email and password (minimum 8 characters) to unlock the dashboard.'
+                  : 'Enter your authorized email address and password to continue.'}
               </p>
             </div>
 
@@ -104,7 +112,7 @@ export const AdminLoginPage: React.FC = () => {
                 htmlFor="admin-password"
                 className="block text-xs font-semibold text-[#160535] mb-1.5"
               >
-                Password
+                {needsSetup ? 'Create Password (min 8 characters)' : 'Password'}
               </label>
               <div className="relative">
                 <Lock
@@ -114,11 +122,11 @@ export const AdminLoginPage: React.FC = () => {
                 <input
                   id="admin-password"
                   type={showPassword ? 'text' : 'password'}
-                  autoComplete="current-password"
+                  autoComplete={needsSetup ? 'new-password' : 'current-password'}
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter password"
+                  placeholder={needsSetup ? 'Choose a strong password' : 'Enter password'}
                   className="w-full pl-10 pr-11 py-2.5 rounded-lg bg-[#FBF9FF] border border-[#642D92]/25 text-sm text-[#160535] placeholder-[#6B5B8C]/70 focus:outline-none focus:border-[#642D92]"
                 />
                 <button
@@ -138,7 +146,15 @@ export const AdminLoginPage: React.FC = () => {
               className="inline-flex items-center justify-center gap-2 w-full py-3 rounded-lg brand-gradient text-sm font-semibold text-white shadow-md shadow-[#3B126B]/20 hover:brightness-110 disabled:opacity-60 transition-all cursor-pointer"
             >
               <LogIn className="w-4 h-4" aria-hidden="true" />
-              <span>{submitting ? 'Signing In...' : 'Sign In'}</span>
+              <span>
+                {submitting
+                  ? needsSetup
+                    ? 'Creating Admin...'
+                    : 'Signing In...'
+                  : needsSetup
+                  ? 'Create Admin & Sign In'
+                  : 'Sign In'}
+              </span>
             </button>
           </form>
         </div>

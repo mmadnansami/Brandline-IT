@@ -61,6 +61,7 @@ type CmsCollectionName =
 
 interface CmsContextValue {
   authReady: boolean;
+  needsSetup: boolean;
   user: AuthAdminUser | null;
   isAdmin: boolean;
   loading: boolean;
@@ -85,6 +86,7 @@ interface CmsContextValue {
   refreshPublicData: () => Promise<void>;
   refreshAdminData: (tokenOverride?: string) => Promise<void>;
   signInWithCredentials: (email: string, password: string) => Promise<void>;
+  setupInitialAdmin: (email: string, password: string) => Promise<void>;
   signOutAdmin: () => Promise<void>;
   saveSiteConfig: <T extends object>(
     configId: 'home' | 'about' | 'contact' | 'legal' | 'analytics' | 'pages',
@@ -107,10 +109,28 @@ interface CmsContextValue {
   deleteMediaImage: (filename: string) => Promise<void>;
 }
 
+async function readJsonPayload<T>(res: Response, fallbackError: string): Promise<T> {
+  const raw = await res.text();
+  if (!raw) {
+    if (!res.ok) {
+      throw new Error(`${fallbackError} (HTTP ${res.status})`);
+    }
+    return {} as T;
+  }
+  try {
+    return JSON.parse(raw) as T;
+  } catch {
+    throw new Error(
+      `Server returned a non-JSON response (HTTP ${res.status}). Please verify the API service is deployed and reachable.`
+    );
+  }
+}
+
 const CmsContext = createContext<CmsContextValue | null>(null);
 
 export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [authReady, setAuthReady] = useState(false);
+  const [needsSetup, setNeedsSetup] = useState(false);
   const [user, setUser] = useState<AuthAdminUser | null>(null);
   const [authToken, setAuthToken] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -211,7 +231,10 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     try {
       const res = await fetch('/api/cms', { credentials: 'include' });
       if (res.ok) {
-        const data = (await res.json()) as Parameters<typeof applyCmsPayload>[0];
+        const data = await readJsonPayload<Parameters<typeof applyCmsPayload>[0]>(
+          res,
+          'Unable to load website content'
+        );
         applyCmsPayload(data);
       }
     } catch (err) {
@@ -230,11 +253,13 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           headers: authHeaders(tokenOverride),
         });
         if (!res.ok) return;
-        const data = (await res.json()) as Parameters<typeof applyCmsPayload>[0] & {
-          inquiries?: InquiryItem[];
-          admins?: AdminAccountItem[];
-          media?: MediaAssetItem[];
-        };
+        const data = await readJsonPayload<
+          Parameters<typeof applyCmsPayload>[0] & {
+            inquiries?: InquiryItem[];
+            admins?: AdminAccountItem[];
+            media?: MediaAssetItem[];
+          }
+        >(res, 'Unable to load admin workspace');
         applyCmsPayload(data);
         if (Array.isArray(data.inquiries)) setInquiries(data.inquiries);
         if (Array.isArray(data.admins)) setAdminAccounts(data.admins);
@@ -253,9 +278,15 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   useEffect(() => {
     let active = true;
     fetch('/api/auth/session', { credentials: 'include' })
-      .then((res) => res.json())
-      .then(async (data: { authenticated?: boolean; user?: AuthAdminUser | null }) => {
+      .then((res) =>
+        readJsonPayload<{ authenticated?: boolean; needsSetup?: boolean; user?: AuthAdminUser | null }>(
+          res,
+          'Session check failed'
+        )
+      )
+      .then(async (data) => {
         if (!active) return;
+        setNeedsSetup(Boolean(data.needsSetup));
         if (data.authenticated && data.user) {
           setUser(data.user);
           await refreshAdminData();
@@ -296,14 +327,37 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password }),
     });
-    const data = (await res.json()) as {
+    const data = await readJsonPayload<{
       token?: string;
       user?: AuthAdminUser;
       error?: string;
-    };
+    }>(res, 'Sign in failed');
     if (!res.ok || !data.user || !data.token) {
       throw new Error(data.error || 'Invalid email or password.');
     }
+    setNeedsSetup(false);
+    setAuthToken(data.token);
+    setUser(data.user);
+    setAuthReady(true);
+    await refreshAdminData(data.token);
+  };
+
+  const setupInitialAdmin = async (email: string, password: string) => {
+    const res = await fetch('/api/auth/setup', {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    });
+    const data = await readJsonPayload<{
+      token?: string;
+      user?: AuthAdminUser;
+      error?: string;
+    }>(res, 'Administrator setup failed');
+    if (!res.ok || !data.user || !data.token) {
+      throw new Error(data.error || 'Unable to complete administrator setup.');
+    }
+    setNeedsSetup(false);
     setAuthToken(data.token);
     setUser(data.user);
     setAuthReady(true);
@@ -338,7 +392,7 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       body: JSON.stringify(data),
     });
     if (!res.ok) {
-      const err = (await res.json()) as { error?: string };
+      const err = await readJsonPayload<{ error?: string }>(res, 'Failed to save configuration.');
       throw new Error(err.error || 'Failed to save configuration.');
     }
     if (configId === 'home') setHomeConfig(data as unknown as HomeConfigData);
@@ -364,7 +418,7 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       body: JSON.stringify(payload),
     });
     if (!res.ok) {
-      const err = (await res.json()) as { error?: string };
+      const err = await readJsonPayload<{ error?: string }>(res, 'Failed to save item.');
       throw new Error(err.error || 'Failed to save item.');
     }
     await refreshAdminData();
@@ -380,7 +434,7 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       headers: authHeaders(),
     });
     if (!res.ok) {
-      const err = (await res.json()) as { error?: string };
+      const err = await readJsonPayload<{ error?: string }>(res, 'Failed to delete item.');
       throw new Error(err.error || 'Failed to delete item.');
     }
     if (collectionName === 'inquiries') {
@@ -398,7 +452,10 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(input),
     });
-    const data = (await res.json()) as { id?: string; emailDispatched?: boolean; error?: string };
+    const data = await readJsonPayload<{ id?: string; emailDispatched?: boolean; error?: string }>(
+      res,
+      'Unable to submit inquiry.'
+    );
     if (!res.ok || !data.id) {
       throw new Error(data.error || 'Unable to submit inquiry.');
     }
@@ -440,7 +497,7 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       body: JSON.stringify({ status, internalNotes }),
     });
     if (!res.ok) {
-      const err = (await res.json()) as { error?: string };
+      const err = await readJsonPayload<{ error?: string }>(res, 'Failed to update inquiry.');
       throw new Error(err.error || 'Failed to update inquiry.');
     }
     setInquiries((prev) =>
@@ -458,7 +515,10 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       },
       body: JSON.stringify({ email, password, role }),
     });
-    const data = (await res.json()) as { admins?: AdminAccountItem[]; error?: string };
+    const data = await readJsonPayload<{ admins?: AdminAccountItem[]; error?: string }>(
+      res,
+      'Failed to save administrator.'
+    );
     if (!res.ok) {
       throw new Error(data.error || 'Failed to save administrator.');
     }
@@ -473,7 +533,10 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       credentials: 'include',
       headers: authHeaders(),
     });
-    const data = (await res.json()) as { admins?: AdminAccountItem[]; error?: string };
+    const data = await readJsonPayload<{ admins?: AdminAccountItem[]; error?: string }>(
+      res,
+      'Failed to remove administrator.'
+    );
     if (!res.ok) {
       throw new Error(data.error || 'Failed to remove administrator.');
     }
@@ -503,11 +566,11 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         base64Data,
       }),
     });
-    const data = (await res.json()) as {
+    const data = await readJsonPayload<{
       url?: string;
       asset?: MediaAssetItem;
       error?: string;
-    };
+    }>(res, 'Image upload failed.');
     if (!res.ok || !data.url) {
       throw new Error(data.error || 'Image upload failed.');
     }
@@ -524,7 +587,7 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       headers: authHeaders(),
     });
     if (!res.ok) {
-      const err = (await res.json()) as { error?: string };
+      const err = await readJsonPayload<{ error?: string }>(res, 'Failed to remove image.');
       throw new Error(err.error || 'Failed to remove image.');
     }
     setMediaAssets((prev) => prev.filter((item) => item.filename !== filename));
@@ -534,6 +597,7 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     <CmsContext.Provider
       value={{
         authReady,
+        needsSetup,
         user,
         isAdmin: Boolean(user),
         loading,
@@ -558,6 +622,7 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         refreshPublicData,
         refreshAdminData,
         signInWithCredentials,
+        setupInitialAdmin,
         signOutAdmin,
         saveSiteConfig,
         upsertDocument,

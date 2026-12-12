@@ -310,7 +310,7 @@ function loadStore(): CmsStore {
         createdAt: new Date().toISOString(),
       });
       saveStore(loaded);
-    } else if (process.env.ADMIN_PASSWORD_HASH) {
+    } else if (process.env.ADMIN_PASSWORD_HASH || process.env.ADMIN_PASSWORD) {
       loaded.admins[existingIdx] = {
         ...loaded.admins[existingIdx],
         passwordHash: configuredAdmin.passwordHash,
@@ -643,19 +643,73 @@ export function createApiApp(fallbackPort = 3000): express.Express {
     });
   });
 
+  app.post('/api/auth/setup', (req, res) => {
+    const ip = req.ip || 'unknown';
+    if (!checkRateLimit(ip)) {
+      res.status(429).json({ error: 'Too many setup attempts. Please wait and try again.' });
+      return;
+    }
+
+    if (store.admins.length > 0 || resolveConfiguredAdmin() !== null) {
+      res.status(403).json({
+        error: 'Administrator account is already configured. Please sign in instead.',
+      });
+      return;
+    }
+
+    const body = (req.body || {}) as { email?: string; password?: string };
+    const email = (body.email || '').trim().toLowerCase();
+    const password = typeof body.password === 'string' ? body.password : '';
+
+    if (!isValidAdminEmail(email)) {
+      res.status(400).json({ error: 'Please enter a valid administrator email address.' });
+      return;
+    }
+    if (!isValidAdminPassword(password)) {
+      res.status(400).json({ error: 'Password must be between 8 and 128 characters.' });
+      return;
+    }
+
+    const newAdmin: StoredAdminUser = {
+      id: 'admin-primary',
+      email,
+      passwordHash: hashPassword(password),
+      role: 'admin',
+      isPrimary: true,
+      addedBy: 'setup',
+      createdAt: new Date().toISOString(),
+    };
+    store.admins.push(newAdmin);
+    saveStore(store);
+
+    const token = signSessionToken(newAdmin);
+    setSessionCookie(req, res, token);
+    res.status(201).json({
+      token,
+      user: {
+        id: newAdmin.id,
+        email: newAdmin.email,
+        role: newAdmin.role,
+        isPrimary: true,
+      },
+    });
+  });
+
   app.post('/api/auth/logout', (req, res) => {
     clearSessionCookie(req, res);
     res.json({ ok: true });
   });
 
   app.get('/api/auth/session', (req, res) => {
+    const needsSetup = store.admins.length === 0 && resolveConfiguredAdmin() === null;
     const { admin } = extractAdminFromRequest(req);
     if (!admin) {
-      res.json({ authenticated: false, user: null });
+      res.json({ authenticated: false, needsSetup, user: null });
       return;
     }
     res.json({
       authenticated: true,
+      needsSetup: false,
       user: {
         id: admin.id,
         email: admin.email,
@@ -1109,6 +1163,10 @@ export function createApiApp(fallbackPort = 3000): express.Express {
       fs.unlinkSync(targetPath);
     }
     res.json({ ok: true });
+  });
+
+  app.use('/api', (_req, res) => {
+    res.status(404).json({ error: 'API endpoint not found.' });
   });
 
   return app;
