@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Check } from 'lucide-react';
 import { useCms } from '../context/CmsContext';
-import { PROCESS_STEPS } from '../data/defaultContent';
+import { PROCESS_STEPS } from '../content/defaultContent';
 import { BrandImage } from '../components/BrandImage';
 import { SeoHead } from '../components/SeoHead';
 

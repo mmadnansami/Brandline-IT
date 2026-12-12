@@ -2,11 +2,13 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import {
+  CORE_PAGE_KEYS,
   DEFAULT_ABOUT_CONFIG,
   DEFAULT_ANALYTICS_CONFIG,
   DEFAULT_BLOG_POSTS,
   DEFAULT_CASE_STUDIES,
   DEFAULT_CONTACT_CONFIG,
+  DEFAULT_CORE_PAGES_CONFIG,
   DEFAULT_CUSTOM_PAGES,
   DEFAULT_FAQS,
   DEFAULT_HOME_CONFIG,
@@ -15,7 +17,7 @@ import {
   DEFAULT_PROJECTS,
   DEFAULT_SERVICES,
   DEFAULT_TESTIMONIALS,
-} from '../data/defaultContent';
+} from '../content/defaultContent';
 import type {
   AboutConfigData,
   AdminAccountItem,
@@ -23,6 +25,8 @@ import type {
   BlogPostItem,
   CaseStudyItem,
   ContactConfigData,
+  CorePageConfig,
+  CorePagesConfigMap,
   CustomPageItem,
   FaqItem,
   HomeConfigData,
@@ -66,6 +70,7 @@ interface CmsContextValue {
   contactConfig: ContactConfigData;
   legalConfig: LegalConfigData;
   analyticsConfig: AnalyticsConfigData;
+  pagesConfig: CorePagesConfigMap;
   services: ServiceItem[];
   projects: ProjectItem[];
   caseStudies: CaseStudyItem[];
@@ -82,7 +87,7 @@ interface CmsContextValue {
   signInWithCredentials: (email: string, password: string) => Promise<void>;
   signOutAdmin: () => Promise<void>;
   saveSiteConfig: <T extends object>(
-    configId: 'home' | 'about' | 'contact' | 'legal' | 'analytics',
+    configId: 'home' | 'about' | 'contact' | 'legal' | 'analytics' | 'pages',
     data: T
   ) => Promise<void>;
   upsertDocument: (
@@ -118,6 +123,7 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [analyticsConfig, setAnalyticsConfig] = useState<AnalyticsConfigData>(
     DEFAULT_ANALYTICS_CONFIG
   );
+  const [pagesConfig, setPagesConfig] = useState<CorePagesConfigMap>(DEFAULT_CORE_PAGES_CONFIG);
 
   const [services, setServices] = useState<ServiceItem[]>(DEFAULT_SERVICES);
   const [projects, setProjects] = useState<ProjectItem[]>(DEFAULT_PROJECTS);
@@ -147,6 +153,7 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         contact?: Partial<ContactConfigData>;
         legal?: Partial<LegalConfigData>;
         analytics?: Partial<AnalyticsConfigData>;
+        pages?: Partial<Record<string, Partial<CorePageConfig>>>;
       };
       services?: ServiceItem[];
       projects?: ProjectItem[];
@@ -171,6 +178,21 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
       if (payload.siteConfig?.analytics) {
         setAnalyticsConfig({ ...DEFAULT_ANALYTICS_CONFIG, ...payload.siteConfig.analytics });
+      }
+      if (payload.siteConfig?.pages) {
+        const mergedPages = { ...DEFAULT_CORE_PAGES_CONFIG };
+        for (const key of CORE_PAGE_KEYS) {
+          const patch = payload.siteConfig.pages[key];
+          if (patch) {
+            mergedPages[key] = {
+              ...DEFAULT_CORE_PAGES_CONFIG[key],
+              ...patch,
+              key,
+              extraSections: Array.isArray(patch.extraSections) ? patch.extraSections : [],
+            };
+          }
+        }
+        setPagesConfig(mergedPages);
       }
       if (Array.isArray(payload.services)) setServices(payload.services);
       if (Array.isArray(payload.projects)) setProjects(payload.projects);
@@ -303,7 +325,7 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const saveSiteConfig = async <T extends object>(
-    configId: 'home' | 'about' | 'contact' | 'legal' | 'analytics',
+    configId: 'home' | 'about' | 'contact' | 'legal' | 'analytics' | 'pages',
     data: T
   ) => {
     const res = await fetch(`/api/admin/config/${configId}`, {
@@ -324,6 +346,7 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (configId === 'contact') setContactConfig(data as unknown as ContactConfigData);
     if (configId === 'legal') setLegalConfig(data as unknown as LegalConfigData);
     if (configId === 'analytics') setAnalyticsConfig(data as unknown as AnalyticsConfigData);
+    if (configId === 'pages') setPagesConfig(data as unknown as CorePagesConfigMap);
   };
 
   const upsertDocument = async (
@@ -520,6 +543,7 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         contactConfig,
         legalConfig,
         analyticsConfig,
+        pagesConfig,
         services,
         projects,
         caseStudies,

@@ -1,29 +1,32 @@
 import React from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { InquiryForm } from '../components/InquiryForm';
-import { PROCESS_STEPS } from '../data/defaultContent';
+import { PROCESS_STEPS } from '../content/defaultContent';
+import { useCms } from '../context/CmsContext';
+import { CorePageExtraSections } from '../components/PageBlocksRenderer';
 import { SeoHead } from '../components/SeoHead';
 
 export const GetQuotePage: React.FC = () => {
+  const { pagesConfig } = useCms();
+  const pageMeta = pagesConfig['get-a-quote'];
   const [searchParams] = useSearchParams();
   const preselectedService = searchParams.get('service') || '';
 
   return (
     <>
       <SeoHead
-        title="Get a Quote — Brandline IT"
-        description="Request a tailored project quote from Brandline IT for Digital Marketing, Graphic Design, Video Editing, or Web Development."
+        title={pageMeta.seoTitle}
+        description={pageMeta.seoDescription}
         canonicalPath="/get-a-quote"
       />
 
       <section className="py-16 lg:py-20 bg-white border-b border-[#642D92]/15">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
           <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#160535] max-w-3xl text-balance">
-            Request a Custom Project Quote
+            {pageMeta.headline}
           </h1>
           <p className="text-base text-[#433262] max-w-2xl leading-relaxed">
-            Share your scope, timeline, and business objectives. Our team reviews every submission
-            and prepares a structured proposal.
+            {pageMeta.subtitle}
           </p>
         </div>
       </section>
@@ -49,6 +52,7 @@ export const GetQuotePage: React.FC = () => {
           </aside>
         </div>
       </section>
+      <CorePageExtraSections pageKey="get-a-quote" />
     </>
   );
 };

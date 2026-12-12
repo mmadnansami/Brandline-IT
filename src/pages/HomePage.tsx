@@ -3,8 +3,9 @@ import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { ArrowRight, ChevronDown } from 'lucide-react';
 import { useCms } from '../context/CmsContext';
-import { HERO_IMAGE_PATH, PROCESS_STEPS } from '../data/defaultContent';
+import { HERO_IMAGE_PATH, PROCESS_STEPS } from '../content/defaultContent';
 import { BrandImage } from '../components/BrandImage';
+import { CorePageExtraSections } from '../components/PageBlocksRenderer';
 import { SeoHead } from '../components/SeoHead';
 
 const PORTFOLIO_FILTER_MAP = [
@@ -16,7 +17,7 @@ const PORTFOLIO_FILTER_MAP = [
 ];
 
 export const HomePage: React.FC = () => {
-  const { homeConfig, services, projects, testimonials, faqs } = useCms();
+  const { homeConfig, pagesConfig, services, projects, testimonials, faqs } = useCms();
   const [portfolioFilter, setPortfolioFilter] = useState('All');
   const [openFaqId, setOpenFaqId] = useState<string | null>(faqs[0]?.id ?? null);
 
@@ -27,8 +28,11 @@ export const HomePage: React.FC = () => {
   return (
     <>
       <SeoHead
-        title="Brandline IT — Digital Solution, Real Growth"
-        description="Brandline IT is an IT solutions and digital creative agency specializing in Digital Marketing, Graphic Design, Video Editing, and Web Development."
+        title={pagesConfig.home.seoTitle || 'Brandline IT — Digital Solution, Real Growth'}
+        description={
+          pagesConfig.home.seoDescription ||
+          'Brandline IT is an IT solutions and digital creative agency specializing in Digital Marketing, Graphic Design, Video Editing, and Web Development.'
+        }
         canonicalPath="/"
       />
 
@@ -404,6 +408,8 @@ export const HomePage: React.FC = () => {
           </div>
         </div>
       </section>
+
+      <CorePageExtraSections pageKey="home" />
 
       {/* Final CTA */}
       <section className="py-20 bg-white border-t border-[#642D92]/15">

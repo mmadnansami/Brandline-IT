@@ -3,27 +3,28 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import { useCms } from '../context/CmsContext';
 import { BrandImage } from '../components/BrandImage';
+import { CorePageExtraSections } from '../components/PageBlocksRenderer';
 import { SeoHead } from '../components/SeoHead';
 
 export const CaseStudiesPage: React.FC = () => {
-  const { caseStudies } = useCms();
+  const { caseStudies, pagesConfig } = useCms();
+  const pageMeta = pagesConfig['case-studies'];
 
   return (
     <>
       <SeoHead
-        title="Case Studies — Brandline IT"
-        description="Examine Brandline IT case studies detailing project challenges, creative strategy, execution, and verified business outcomes."
+        title={pageMeta.seoTitle}
+        description={pageMeta.seoDescription}
         canonicalPath="/case-studies"
       />
 
       <section className="py-16 lg:py-24 bg-white border-b border-[#642D92]/15">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
           <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#160535] max-w-3xl text-balance">
-            Strategy, Execution &amp; Verified Outcomes
+            {pageMeta.headline}
           </h1>
           <p className="text-base text-[#433262] max-w-2xl leading-relaxed">
-            In-depth documentation of how Brandline IT solves business challenges across marketing,
-            design, video, and web engineering.
+            {pageMeta.subtitle}
           </p>
         </div>
       </section>
@@ -72,6 +73,7 @@ export const CaseStudiesPage: React.FC = () => {
           ))}
         </div>
       </section>
+      <CorePageExtraSections pageKey="case-studies" />
     </>
   );
 };

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { Eye, EyeOff, Lock, LogIn, Mail } from 'lucide-react';
 import { useCms } from '../../context/CmsContext';
-import { OFFICIAL_LOGO_PATH } from '../../data/defaultContent';
+import { OFFICIAL_LOGO_PATH } from '../../content/defaultContent';
 import { isValidAdminEmail, isValidAdminPassword } from '../../utils/validation';
 import { SeoHead } from '../../components/SeoHead';
 

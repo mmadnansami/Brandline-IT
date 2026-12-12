@@ -3,10 +3,12 @@ import { Clock, Mail, MapPin, MessageSquare, Phone } from 'lucide-react';
 import { useCms } from '../context/CmsContext';
 import { buildWhatsAppLink } from '../utils/validation';
 import { InquiryForm } from '../components/InquiryForm';
+import { CorePageExtraSections } from '../components/PageBlocksRenderer';
 import { SeoHead } from '../components/SeoHead';
 
 export const ContactPage: React.FC = () => {
-  const { contactConfig } = useCms();
+  const { contactConfig, pagesConfig } = useCms();
+  const pageMeta = pagesConfig.contact;
   const whatsappUrl = buildWhatsAppLink(
     contactConfig.whatsappNumber,
     'Hello Brandline IT, I would like to get in touch regarding a project.'
@@ -15,19 +17,18 @@ export const ContactPage: React.FC = () => {
   return (
     <>
       <SeoHead
-        title="Contact Us — Brandline IT"
-        description="Reach Brandline IT to discuss Digital Marketing, Graphic Design, Video Editing, or Web Development projects."
+        title={pageMeta.seoTitle}
+        description={pageMeta.seoDescription}
         canonicalPath="/contact"
       />
 
       <section className="py-16 lg:py-24 bg-white border-b border-[#642D92]/15">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
           <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#160535] max-w-3xl text-balance">
-            Let&rsquo;s Discuss Your Next Digital Initiative.
+            {pageMeta.headline}
           </h1>
           <p className="text-base text-[#433262] max-w-2xl leading-relaxed">
-            Send us your inquiry using the form below or connect through our direct contact
-            channels.
+            {pageMeta.subtitle}
           </p>
         </div>
       </section>
@@ -111,6 +112,7 @@ export const ContactPage: React.FC = () => {
           </div>
         </div>
       </section>
+      <CorePageExtraSections pageKey="contact" />
     </>
   );
 };

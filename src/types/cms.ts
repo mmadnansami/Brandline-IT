@@ -254,6 +254,34 @@ export interface CustomPageItem {
   sections: PageSection[];
 }
 
+export type CorePageKey =
+  | 'home'
+  | 'about'
+  | 'services'
+  | 'portfolio'
+  | 'case-studies'
+  | 'process'
+  | 'pricing'
+  | 'contact'
+  | 'get-a-quote'
+  | 'faq'
+  | 'blog'
+  | 'privacy-policy'
+  | 'terms-and-conditions';
+
+export interface CorePageConfig {
+  key: CorePageKey;
+  label: string;
+  route: string;
+  headline: string;
+  subtitle: string;
+  seoTitle: string;
+  seoDescription: string;
+  extraSections: PageSection[];
+}
+
+export type CorePagesConfigMap = Record<CorePageKey, CorePageConfig>;
+
 export interface AdminAccountItem {
   id: string;
   email: string;

@@ -12,6 +12,11 @@ import {
   isValidAdminPassword,
 } from './validation';
 import type { BlogPostItem, ProjectItem } from '../types/cms';
+import {
+  CORE_PAGE_KEYS,
+  DEFAULT_CORE_PAGES_CONFIG,
+  DEFAULT_HOME_CONFIG,
+} from '../content/defaultContent';
 
 test('validateInquiryInput rejects missing required fields and invalid email', () => {
   const res = validateInquiryInput({
@@ -169,4 +174,22 @@ test('isValidAdminEmail and isValidAdminPassword validate admin credentials', ()
   assert.equal(isValidAdminEmail('bad-email'), false);
   assert.equal(isValidAdminPassword('t47t12s58'), true);
   assert.equal(isValidAdminPassword('short'), false);
+});
+
+test('DEFAULT_HOME_CONFIG uses researched services headline', () => {
+  assert.equal(DEFAULT_HOME_CONFIG.servicesHeadline, 'Integrated Digital Capabilities');
+  assert.notEqual(DEFAULT_HOME_CONFIG.servicesHeadline, 'What We Do Best');
+});
+
+test('DEFAULT_CORE_PAGES_CONFIG defines all 13 WordPress-editable core pages', () => {
+  assert.equal(CORE_PAGE_KEYS.length, 13);
+  for (const key of CORE_PAGE_KEYS) {
+    const page = DEFAULT_CORE_PAGES_CONFIG[key];
+    assert.ok(page, `Missing core page config for ${key}`);
+    assert.equal(page.key, key);
+    assert.ok(page.label.trim().length > 0);
+    assert.ok(page.headline.trim().length > 0);
+    assert.ok(page.route.startsWith('/'));
+    assert.ok(Array.isArray(page.extraSections));
+  }
 });

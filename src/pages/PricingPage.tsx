@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Check } from 'lucide-react';
 import { useCms } from '../context/CmsContext';
 import type { ServiceCategory } from '../types/cms';
+import { CorePageExtraSections } from '../components/PageBlocksRenderer';
 import { SeoHead } from '../components/SeoHead';
 
 const PACKAGE_CATEGORIES: ServiceCategory[] = [
@@ -13,7 +14,8 @@ const PACKAGE_CATEGORIES: ServiceCategory[] = [
 ];
 
 export const PricingPage: React.FC = () => {
-  const { packages } = useCms();
+  const { packages, pagesConfig } = useCms();
+  const pageMeta = pagesConfig.pricing;
   const [selectedCategory, setSelectedCategory] = useState<ServiceCategory | 'All'>('All');
 
   const visibleCategories =
@@ -22,19 +24,18 @@ export const PricingPage: React.FC = () => {
   return (
     <>
       <SeoHead
-        title="Pricing & Packages — Brandline IT"
-        description="Explore editable service packages across Digital Marketing, Graphic Design, Video Editing, and Web Development, or request a custom scope."
+        title={pageMeta.seoTitle}
+        description={pageMeta.seoDescription}
         canonicalPath="/pricing"
       />
 
       <section className="py-16 lg:py-24 bg-white border-b border-[#642D92]/15">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
           <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#160535] max-w-3xl text-balance">
-            Transparent Package Structures Tailored to Your Scope.
+            {pageMeta.headline}
           </h1>
           <p className="text-base text-[#433262] max-w-2xl leading-relaxed">
-            Packages are organized across our four core disciplines. Exact investment figures are
-            scoped around your requirements via a tailored project quote.
+            {pageMeta.subtitle}
           </p>
 
           <div
@@ -171,6 +172,7 @@ export const PricingPage: React.FC = () => {
           </div>
         </div>
       </section>
+      <CorePageExtraSections pageKey="pricing" />
     </>
   );
 };

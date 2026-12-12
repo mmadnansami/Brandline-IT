@@ -1,26 +1,30 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import { PROCESS_STEPS } from '../data/defaultContent';
+import { PROCESS_STEPS } from '../content/defaultContent';
+import { useCms } from '../context/CmsContext';
+import { CorePageExtraSections } from '../components/PageBlocksRenderer';
 import { SeoHead } from '../components/SeoHead';
 
 export const ProcessPage: React.FC = () => {
+  const { pagesConfig } = useCms();
+  const pageMeta = pagesConfig.process;
+
   return (
     <>
       <SeoHead
-        title="Our Process — Brandline IT"
-        description="Discover Brandline IT's six-phase client workflow: Discovery, Strategy, Planning, Execution, Review, and Delivery."
+        title={pageMeta.seoTitle}
+        description={pageMeta.seoDescription}
         canonicalPath="/process"
       />
 
       <section className="py-16 lg:py-24 bg-white border-b border-[#642D92]/15">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
           <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#160535] max-w-3xl text-balance">
-            A Six-Stage Delivery Model Built for Clarity and Execution.
+            {pageMeta.headline}
           </h1>
           <p className="text-base sm:text-lg text-[#433262] max-w-2xl leading-relaxed">
-            Every Brandline IT engagement moves through six structured phases so goals, timelines,
-            revisions, and deliverables stay transparent from day one.
+            {pageMeta.subtitle}
           </p>
         </div>
       </section>
@@ -61,6 +65,7 @@ export const ProcessPage: React.FC = () => {
           </Link>
         </div>
       </section>
+      <CorePageExtraSections pageKey="process" />
     </>
   );
 };

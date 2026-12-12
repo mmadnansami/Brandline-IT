@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, Search } from 'lucide-react';
 import { useCms } from '../context/CmsContext';
 import { filterBlogPosts } from '../utils/validation';
 import { BrandImage } from '../components/BrandImage';
+import { CorePageExtraSections } from '../components/PageBlocksRenderer';
 import { SeoHead } from '../components/SeoHead';
 
 const BLOG_CATEGORIES = [
@@ -17,7 +18,8 @@ const BLOG_CATEGORIES = [
 ];
 
 export const BlogPage: React.FC = () => {
-  const { blogPosts } = useCms();
+  const { blogPosts, pagesConfig } = useCms();
+  const pageMeta = pagesConfig.blog;
   const [category, setCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -26,16 +28,21 @@ export const BlogPage: React.FC = () => {
   return (
     <>
       <SeoHead
-        title="Blog & Insights — Brandline IT"
-        description="Insights on Digital Marketing, Graphic Design, Video Editing, Web Development, Technology, and Business Growth from Brandline IT."
+        title={pageMeta.seoTitle}
+        description={pageMeta.seoDescription}
         canonicalPath="/blog"
       />
 
       <section className="py-16 lg:py-24 bg-white border-b border-[#642D92]/15">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
           <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#160535] max-w-3xl text-balance">
-            Perspectives on Strategy, Design, Video &amp; Web Engineering
+            {pageMeta.headline}
           </h1>
+          {pageMeta.subtitle && (
+            <p className="text-base text-[#433262] max-w-2xl leading-relaxed">
+              {pageMeta.subtitle}
+            </p>
+          )}
 
           <div className="pt-2 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div
@@ -146,6 +153,7 @@ export const BlogPage: React.FC = () => {
           )}
         </div>
       </section>
+      <CorePageExtraSections pageKey="blog" />
     </>
   );
 };

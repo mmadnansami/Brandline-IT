@@ -2,18 +2,22 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { useCms } from '../context/CmsContext';
-import { HERO_IMAGE_PATH } from '../data/defaultContent';
+import { HERO_IMAGE_PATH } from '../content/defaultContent';
 import { BrandImage } from '../components/BrandImage';
+import { CorePageExtraSections } from '../components/PageBlocksRenderer';
 import { SeoHead } from '../components/SeoHead';
 
 export const AboutPage: React.FC = () => {
-  const { aboutConfig } = useCms();
+  const { aboutConfig, pagesConfig } = useCms();
 
   return (
     <>
       <SeoHead
-        title="About Us — Brandline IT"
-        description="Learn about Brandline IT, our mission, vision, core values, and unified expertise across digital marketing, graphic design, video editing, and web development."
+        title={pagesConfig.about.seoTitle || 'About Us — Brandline IT'}
+        description={
+          pagesConfig.about.seoDescription ||
+          'Learn about Brandline IT, our mission, vision, core values, and unified expertise across digital marketing, graphic design, video editing, and web development.'
+        }
         canonicalPath="/about"
       />
 
@@ -141,6 +145,7 @@ export const AboutPage: React.FC = () => {
           </div>
         </div>
       </section>
+      <CorePageExtraSections pageKey="about" />
     </>
   );
 };

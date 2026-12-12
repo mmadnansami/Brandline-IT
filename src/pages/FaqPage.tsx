@@ -2,10 +2,12 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronDown, ArrowRight } from 'lucide-react';
 import { useCms } from '../context/CmsContext';
+import { CorePageExtraSections } from '../components/PageBlocksRenderer';
 import { SeoHead } from '../components/SeoHead';
 
 export const FaqPage: React.FC = () => {
-  const { faqs } = useCms();
+  const { faqs, pagesConfig } = useCms();
+  const pageMeta = pagesConfig.faq;
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [openId, setOpenId] = useState<string | null>(faqs[0]?.id ?? null);
 
@@ -16,18 +18,18 @@ export const FaqPage: React.FC = () => {
   return (
     <>
       <SeoHead
-        title="Frequently Asked Questions — Brandline IT"
-        description="Answers to common questions about Brandline IT services, workflow, pricing, and ongoing project support."
+        title={pageMeta.seoTitle}
+        description={pageMeta.seoDescription}
         canonicalPath="/faq"
       />
 
       <section className="py-16 lg:py-24 bg-white border-b border-[#642D92]/15">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
           <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#160535] text-balance">
-            Frequently Asked Questions
+            {pageMeta.headline}
           </h1>
           <p className="text-base text-[#433262] leading-relaxed">
-            Clear answers on how Brandline IT scopes, delivers, and supports digital projects.
+            {pageMeta.subtitle}
           </p>
 
           <div
@@ -104,6 +106,7 @@ export const FaqPage: React.FC = () => {
           </div>
         </div>
       </section>
+      <CorePageExtraSections pageKey="faq" />
     </>
   );
 };

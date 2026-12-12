@@ -3,27 +3,28 @@ import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { useCms } from '../context/CmsContext';
 import { BrandImage } from '../components/BrandImage';
+import { CorePageExtraSections } from '../components/PageBlocksRenderer';
 import { SeoHead } from '../components/SeoHead';
 
 export const ServicesOverviewPage: React.FC = () => {
-  const { services } = useCms();
+  const { services, pagesConfig } = useCms();
+  const pageMeta = pagesConfig.services;
 
   return (
     <>
       <SeoHead
-        title="Services — Brandline IT"
-        description="Explore Brandline IT services: Digital Marketing, Graphic Design, Video Editing, and Web Development."
+        title={pageMeta.seoTitle}
+        description={pageMeta.seoDescription}
         canonicalPath="/services"
       />
 
       <section className="py-16 lg:py-24 bg-white border-b border-[#642D92]/15">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
           <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#160535] max-w-3xl text-balance">
-            Integrated Creative &amp; Technical Services Built for Real Growth.
+            {pageMeta.headline}
           </h1>
           <p className="text-base sm:text-lg text-[#433262] max-w-2xl leading-relaxed">
-            Every discipline operates within one unified agency workflow—aligning strategy, visual
-            identity, video production, and modern web development.
+            {pageMeta.subtitle}
           </p>
         </div>
       </section>
@@ -81,6 +82,7 @@ export const ServicesOverviewPage: React.FC = () => {
           ))}
         </div>
       </section>
+      <CorePageExtraSections pageKey="services" />
     </>
   );
 };

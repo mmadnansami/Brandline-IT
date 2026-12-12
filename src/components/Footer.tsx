@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Mail, Phone, MessageSquare } from 'lucide-react';
 import { useCms } from '../context/CmsContext';
-import { OFFICIAL_LOGO_PATH } from '../data/defaultContent';
+import { OFFICIAL_LOGO_PATH } from '../content/defaultContent';
 import { buildWhatsAppLink, sanitizeSafeUrl } from '../utils/validation';
 
 export const Footer: React.FC = () => {

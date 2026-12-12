@@ -18,7 +18,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useCms } from '../../context/CmsContext';
-import { OFFICIAL_LOGO_PATH } from '../../data/defaultContent';
+import { OFFICIAL_LOGO_PATH } from '../../content/defaultContent';
 import { SeoHead } from '../../components/SeoHead';
 import { AdminInquiriesPanel } from './AdminInquiriesPanel';
 import { AdminSiteSettingsPanel } from './AdminSiteSettingsPanel';
@@ -108,7 +108,7 @@ export const AdminDashboardPage: React.FC = () => {
 
   const navItems: Array<{ id: AdminTab; label: string; icon: React.ReactNode }> = [
     { id: 'overview', label: 'Overview', icon: <LayoutDashboard className="w-4 h-4" /> },
-    { id: 'pages', label: `Pages Builder (${customPages.length})`, icon: <LayoutTemplate className="w-4 h-4" /> },
+    { id: 'pages', label: `All Pages (${13 + customPages.length})`, icon: <LayoutTemplate className="w-4 h-4" /> },
     { id: 'inquiries', label: `Inquiries (${inquiries.length})`, icon: <Inbox className="w-4 h-4" /> },
     { id: 'portfolio', label: 'Portfolio', icon: <Briefcase className="w-4 h-4" /> },
     { id: 'case_studies', label: 'Case Studies', icon: <FileText className="w-4 h-4" /> },
@@ -286,7 +286,9 @@ export const AdminDashboardPage: React.FC = () => {
                 </div>
               )}
 
-              {activeTab === 'pages' && <AdminPagesBuilderPanel />}
+              {activeTab === 'pages' && (
+                <AdminPagesBuilderPanel onJumpToTab={(t) => setActiveTab(t)} />
+              )}
               {activeTab === 'inquiries' && <AdminInquiriesPanel />}
               {activeTab === 'portfolio' && <AdminPortfolioManager />}
               {activeTab === 'pricing' && <AdminPricingManager />}

@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { ChevronDown, Menu, X } from 'lucide-react';
 import { useCms } from '../context/CmsContext';
-import { OFFICIAL_LOGO_PATH } from '../data/defaultContent';
+import { OFFICIAL_LOGO_PATH } from '../content/defaultContent';
 
 const SERVICE_LINKS = [
   { label: 'All Services Overview', to: '/services' },

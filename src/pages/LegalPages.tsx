@@ -1,15 +1,17 @@
 import React from 'react';
 import { useCms } from '../context/CmsContext';
+import { CorePageExtraSections } from '../components/PageBlocksRenderer';
 import { SeoHead } from '../components/SeoHead';
 
 export const PrivacyPolicyPage: React.FC = () => {
-  const { legalConfig } = useCms();
+  const { legalConfig, pagesConfig } = useCms();
+  const pageMeta = pagesConfig['privacy-policy'];
 
   return (
     <>
       <SeoHead
-        title="Privacy Policy — Brandline IT"
-        description="Read the Brandline IT privacy policy covering contact inquiries, data handling, and security."
+        title={pageMeta.seoTitle}
+        description={pageMeta.seoDescription}
         canonicalPath="/privacy-policy"
       />
       <section className="py-16 lg:py-24 bg-[#F7F3FF]">
@@ -22,18 +24,20 @@ export const PrivacyPolicyPage: React.FC = () => {
           </div>
         </div>
       </section>
+      <CorePageExtraSections pageKey="privacy-policy" />
     </>
   );
 };
 
 export const TermsPage: React.FC = () => {
-  const { legalConfig } = useCms();
+  const { legalConfig, pagesConfig } = useCms();
+  const pageMeta = pagesConfig['terms-and-conditions'];
 
   return (
     <>
       <SeoHead
-        title="Terms & Conditions — Brandline IT"
-        description="Read the Brandline IT terms and conditions governing website usage and project engagements."
+        title={pageMeta.seoTitle}
+        description={pageMeta.seoDescription}
         canonicalPath="/terms-and-conditions"
       />
       <section className="py-16 lg:py-24 bg-[#F7F3FF]">
@@ -46,6 +50,7 @@ export const TermsPage: React.FC = () => {
           </div>
         </div>
       </section>
+      <CorePageExtraSections pageKey="terms-and-conditions" />
     </>
   );
 };

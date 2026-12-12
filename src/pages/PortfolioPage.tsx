@@ -4,6 +4,7 @@ import { ArrowRight, Search } from 'lucide-react';
 import { useCms } from '../context/CmsContext';
 import { filterProjects } from '../utils/validation';
 import { BrandImage } from '../components/BrandImage';
+import { CorePageExtraSections } from '../components/PageBlocksRenderer';
 import { SeoHead } from '../components/SeoHead';
 
 const CATEGORIES = [
@@ -15,7 +16,8 @@ const CATEGORIES = [
 ];
 
 export const PortfolioPage: React.FC = () => {
-  const { projects } = useCms();
+  const { projects, pagesConfig } = useCms();
+  const pageMeta = pagesConfig.portfolio;
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -24,19 +26,18 @@ export const PortfolioPage: React.FC = () => {
   return (
     <>
       <SeoHead
-        title="Portfolio — Brandline IT"
-        description="Explore Brandline IT portfolio showcases across Digital Marketing, Graphic Design, Video Editing, and Web Development."
+        title={pageMeta.seoTitle}
+        description={pageMeta.seoDescription}
         canonicalPath="/portfolio"
       />
 
       <section className="py-16 lg:py-24 bg-white border-b border-[#642D92]/15">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
           <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#160535] max-w-3xl text-balance">
-            Selected Work &amp; Studio Showcases
+            {pageMeta.headline}
           </h1>
           <p className="text-base text-[#433262] max-w-2xl leading-relaxed">
-            Browse projects across our four core disciplines: Digital Marketing, Graphic Design,
-            Video Editing, and Web Development.
+            {pageMeta.subtitle}
           </p>
 
           <div className="pt-2 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -146,6 +147,7 @@ export const PortfolioPage: React.FC = () => {
           )}
         </div>
       </section>
+      <CorePageExtraSections pageKey="portfolio" />
     </>
   );
 };
